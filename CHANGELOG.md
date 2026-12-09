@@ -2,6 +2,10 @@
 
 Notable changes for each release are listed here.
 
+## [1.1.5] - 2026-12-09
+
+- Skip duplicate storage probes while an earlier `df` is still running for the same mount, and retry once it exits.
+
 ## [1.1.4] - 2026-11-23
 
 - Prefer Apple SMC fan inputs exposed by ACPI `APP0001:00`; fall back to any hwmon `fan*_input` sensor.

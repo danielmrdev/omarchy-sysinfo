@@ -176,11 +176,36 @@ disk=0
 diskUsed=0.0
 diskTotal=0.0
 diskAvailable=false
+probe_storage() {
+  local lock_dir=$1 mountpoint=$2 key output status
+  key=$(printf '%s' "$mountpoint" | sha256sum) || return
+  key=${key%% *}
+
+  # df inherits the lock, so it remains held even if the kernel delays SIGKILL.
+  # Read from a separate pipe with a deadline rather than waiting for df to exit.
+  IFS= read -r -d '' -t 1 output < <(
+    exec timeout --kill-after=1s 1s flock --nonblock --no-fork "$lock_dir/$key" \
+      df -B1 --output=size,used,pcent -- "$mountpoint" 2>/dev/null
+  )
+  status=$?
+  ((status == 1)) || return
+  awk 'NR == 2 {gsub(/%/, "", $3); print $1, $2, $3}' <<< "$output"
+}
+
 collect_storage() {
   local source target fstype mountpoint mount_label source_key prior_source stats
   local total_bytes used_bytes percent used_gib total_gib available first=1
   local clock_now clock_seconds clock_fraction storage_started_ms storage_now_ms
   local -a seen_sources=()
+  local lock_dir="${XDG_RUNTIME_DIR:-/tmp}/danielmrdev.sysinfo-storage-$UID"
+
+  # Leave lock files in place: deleting them could let a new probe lock a
+  # different inode while an earlier df still holds the original lock.
+  [[ -d "$lock_dir" ]] || mkdir -m 700 -- "$lock_dir" 2>/dev/null
+  if [[ -L "$lock_dir" || ! -d "$lock_dir" || ! -O "$lock_dir" ]] ||
+    [[ $(stat -c '%a' -- "$lock_dir") != 700 ]]; then
+    lock_dir=''
+  fi
 
   clock_now=$EPOCHREALTIME
   clock_seconds=${clock_now%.*}
@@ -222,8 +247,8 @@ collect_storage() {
     clock_fraction=${clock_now#*.}
     storage_now_ms=$((10#$clock_seconds * 1000 + 10#$clock_fraction / 1000))
     stats=''
-    if (( storage_now_ms - storage_started_ms < 1000 )); then
-      stats=$(timeout --kill-after=1s 1s df -B1 --output=size,used,pcent -- "$mountpoint" 2>/dev/null | awk 'NR == 2 {gsub(/%/, "", $3); print $1, $2, $3}')
+    if [[ -n "$lock_dir" ]] && (( storage_now_ms - storage_started_ms < 1000 )); then
+      stats=$(probe_storage "$lock_dir" "$mountpoint")
     fi
     available=false
     used_gib=null

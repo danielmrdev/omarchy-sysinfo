@@ -4,7 +4,8 @@ set -euo pipefail
 repo_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)
 tmp_dir=$(mktemp -d)
 trap 'rm -rf "$tmp_dir"' EXIT
-mkdir -p "$tmp_dir/bin" "$tmp_dir/empty-hwmon"
+mkdir -p "$tmp_dir/bin" "$tmp_dir/empty-hwmon" "$tmp_dir/runtime"
+export XDG_RUNTIME_DIR="$tmp_dir/runtime"
 
 cat > "$tmp_dir/bin/findmnt" <<'STUB'
 #!/usr/bin/env bash
@@ -36,6 +37,9 @@ fi
 if [[ "${IGNORE_TERM_FIRST_DF:-0}" == 1 ]] && [[ $(wc -l < "$DF_CALL_LOG") -eq 1 ]]; then
   trap '' TERM
   while :; do /usr/bin/sleep 0.1; done
+fi
+if [[ -n "${PROBE_GATE:-}" && "${@: -1}" == /mnt/slow && ! -e "$PROBE_GATE" ]]; then
+  while [[ -d "${PROBE_GATE%/*}" && ! -e "$PROBE_GATE" ]]; do /usr/bin/sleep 0.05; done
 fi
 printf 'Size Used Use%%\n10737418240 5368709120 50%%\n'
 STUB
@@ -345,12 +349,48 @@ assert len(calls) == 1, len(calls)
 assert len(info["storage"]) == 3
 assert all(not volume["available"] for volume in info["storage"])
 assert info["diskAvailable"] is False
-print("PASS: SIGTERM-resistant mount is killed and scan completes")
+print("PASS: SIGTERM-resistant mount does not stall the scan")
 PY
 else
   printf '%s\n' 'FAIL: SIGTERM-resistant mount stalled collector' >&2
   exit 1
 fi
+
+# Let the fake df outlive its timeout, as a kernel-blocked probe can.
+cat > "$tmp_dir/bin/timeout" <<'STUB'
+#!/usr/bin/env bash
+if [[ -n "${PROBE_GATE:-}" && "$1" == --kill-after=1s && "$2" == 1s ]]; then
+  shift 2
+  exec "$@"
+fi
+exec /usr/bin/timeout "$@"
+STUB
+chmod +x "$tmp_dir/bin/timeout"
+cat > "$tmp_dir/probe.mounts" <<'FIXTURE'
+server:/slow /mnt/slow nfs4
+/dev/data /mnt/data ext4
+FIXTURE
+export PROBE_GATE="$tmp_dir/release-probe"
+first_probe_json=$(run_collector "$tmp_dir/probe.mounts" 0 "$tmp_dir/empty-hwmon" 0 1)
+second_probe_json=$(run_collector "$tmp_dir/probe.mounts" 0 "$tmp_dir/empty-hwmon" 0 1)
+if grep -q '/mnt/slow$' "$tmp_dir/df.log"; then
+  printf '%s\n' 'FAIL: refresh started a duplicate probe' >&2
+  exit 1
+fi
+touch "$PROBE_GATE"
+probe_key=$(printf '%s' /mnt/slow | sha256sum)
+flock --timeout 2 "$XDG_RUNTIME_DIR/danielmrdev.sysinfo-storage-$UID/${probe_key%% *}" true
+third_probe_json=$(run_collector "$tmp_dir/probe.mounts")
+unset PROBE_GATE
+python3 - "$first_probe_json" "$second_probe_json" "$third_probe_json" <<'PY'
+import json
+import sys
+
+availability = [[volume["available"] for volume in json.loads(result)["storage"]]
+                for result in sys.argv[1:]]
+assert availability == [[False, False], [False, True], [True, True]], availability
+print("PASS: outstanding probe is skipped across refreshes and retried after exit")
+PY
 
 cat > "$tmp_dir/blocked.mounts" <<'FIXTURE'
 /dev/root / ext4
