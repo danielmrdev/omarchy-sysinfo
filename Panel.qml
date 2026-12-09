@@ -1,5 +1,5 @@
 import QtQuick
-import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "i18n.js" as I18n
 
@@ -13,7 +13,7 @@ Panel {
 
   readonly property var barIdentity: hostWidget || root
   // Keep in sync with manifest.json.
-  readonly property string pluginVersion: "1.1.5"
+  readonly property string pluginVersion: "1.5.1"
   readonly property string projectUrl: "https://github.com/danielmrdev/omarchy-sysinfo"
   readonly property string changelogUrl: root.projectUrl + "/blob/main/CHANGELOG.md"
   readonly property string marketplaceUrl: "https://plugins.omarchy.org/plugin.html?id=danielmrdev.sysinfo"
@@ -27,8 +27,8 @@ Panel {
   readonly property string uiLanguage: hostWidget && typeof hostWidget.uiLanguage === "string"
     ? I18n.normalizeOverride(hostWidget.uiLanguage)
     : "system"
-  readonly property color foreground: Color.popups.text
-  readonly property string fontFamily: bar ? bar.fontFamily : Style.font.family
+  readonly property color foreground: Commons.Color.popups.text
+  readonly property string fontFamily: bar ? bar.fontFamily : Commons.Style.font.family
   readonly property var coreValues: hostWidget && hostWidget.dataAvailable && Array.isArray(hostWidget.cores) ? hostWidget.cores : []
   readonly property var volumes: hostWidget && hostWidget.dataAvailable && Array.isArray(hostWidget.storage) ? hostWidget.storage : []
   readonly property var additionalTemperatureSensors: {
@@ -155,7 +155,7 @@ Panel {
     property real progress: -1
     property color valueColor: root.foreground
 
-    spacing: Style.space(5)
+    spacing: Commons.Style.space(5)
 
     Text {
       textFormat: Text.PlainText
@@ -163,7 +163,7 @@ Panel {
       text: block.label
       color: Qt.darker(root.foreground, 1.4)
       font.family: root.fontFamily
-      font.pixelSize: Style.font.caption
+      font.pixelSize: Commons.Style.font.caption
       font.bold: true
       elide: Text.ElideRight
     }
@@ -174,7 +174,7 @@ Panel {
       text: block.valueText
       color: block.valueColor
       font.family: root.fontFamily
-      font.pixelSize: Style.font.title
+      font.pixelSize: Commons.Style.font.title
       font.bold: true
       elide: Text.ElideRight
     }
@@ -182,12 +182,12 @@ Panel {
     Item {
       visible: block.progress >= 0
       width: parent.width
-      height: visible ? Style.space(4) : 0
+      height: visible ? Commons.Style.space(4) : 0
 
       Rectangle {
         anchors.fill: parent
         radius: height / 2
-        color: Color.muted
+        color: Commons.Color.muted
       }
       Rectangle {
         width: root.progressWidth(parent.width, block.progress)
@@ -205,7 +205,7 @@ Panel {
     bar: root.bar
     open: root.opened
     focusTarget: keyCatcher
-    contentWidth: panel.fittedContentWidth(Style.space(430))
+    contentWidth: panel.fittedContentWidth(Commons.Style.space(430))
     contentHeight: panel.fittedContentHeight(root.viewMode === "about"
       ? aboutColumn.y + aboutColumn.implicitHeight
       : contentColumn.implicitHeight)
@@ -235,13 +235,13 @@ Panel {
         Column {
           id: contentColumn
           width: contentScroll.width
-          spacing: Style.space(14)
+          spacing: Commons.Style.space(14)
 
           Item {
             id: metricsHeader
             width: parent.width
-            readonly property real cpuGlyphSize: Style.font.displayLarge + Style.space(4)
-            readonly property real cpuGlyphOffset: Style.space(3)
+            readonly property real cpuGlyphSize: Commons.Style.font.displayLarge + Commons.Style.space(4)
+            readonly property real cpuGlyphOffset: Commons.Style.space(3)
             height: Math.max(cpuGlyph.implicitHeight + cpuGlyphOffset * 2, titleLabels.implicitHeight, btopButton.implicitHeight, aboutButton.implicitHeight)
 
             Text {
@@ -259,11 +259,11 @@ Panel {
             Column {
               id: titleLabels
               anchors.left: cpuGlyph.right
-              anchors.leftMargin: Style.space(14)
+              anchors.leftMargin: Commons.Style.space(14)
               anchors.right: btopButton.left
-              anchors.rightMargin: Style.space(12)
+              anchors.rightMargin: Commons.Style.space(12)
               anchors.verticalCenter: parent.verticalCenter
-              spacing: Style.space(2)
+              spacing: Commons.Style.space(2)
 
               Text {
                 id: titleText
@@ -272,7 +272,7 @@ Panel {
                 text: root.tr("title")
                 color: root.foreground
                 font.family: root.fontFamily
-                font.pixelSize: Style.font.title
+                font.pixelSize: Commons.Style.font.title
                 font.bold: true
                 elide: Text.ElideRight
               }
@@ -282,7 +282,7 @@ Panel {
                 text: root.tr("metricsSubtitle")
                 color: Qt.darker(root.foreground, 1.4)
                 font.family: root.fontFamily
-                font.pixelSize: Style.font.caption
+                font.pixelSize: Commons.Style.font.caption
                 font.bold: true
                 font.letterSpacing: 1
               }
@@ -291,16 +291,16 @@ Panel {
             Button {
               id: btopButton
               anchors.right: aboutButton.left
-              anchors.rightMargin: Style.space(4)
+              anchors.rightMargin: Commons.Style.space(4)
               anchors.top: titleLabels.top
               iconText: "󰆍"
               text: "btop"
               tooltipText: root.tr("openBtop")
               foreground: root.foreground
-              accent: Color.accent
+              accent: Commons.Color.accent
               fontFamily: root.fontFamily
-              fontSize: Style.font.body
-              iconSize: Style.font.icon
+              fontSize: Commons.Style.font.body
+              iconSize: Commons.Style.font.icon
               focusable: true
               onClicked: root.openBtop()
             }
@@ -312,7 +312,7 @@ Panel {
               text: root.viewMode === "about" ? root.tr("metrics") : "v" + root.pluginVersion
               foreground: root.foreground
               fontFamily: root.fontFamily
-              fontSize: Style.font.body
+              fontSize: Commons.Style.font.body
               focusable: true
               onClicked: {
                 if (root.viewMode === "about") root.showMetrics()
@@ -326,7 +326,7 @@ Panel {
           Row {
             visible: root.viewMode === "metrics"
             width: parent.width
-            spacing: Style.space(18)
+            spacing: Commons.Style.space(18)
 
             SummaryBlock {
               width: (parent.width - parent.spacing) / 2
@@ -359,7 +359,7 @@ Panel {
             id: coreFlow
             visible: root.viewMode === "metrics"
             width: parent.width
-            spacing: Style.space(8)
+            spacing: Commons.Style.space(8)
             height: childrenRect.height
 
             Repeater {
@@ -375,26 +375,26 @@ Panel {
                 Column {
                   id: coreContent
                   width: parent.width
-                  spacing: Style.space(4)
+                  spacing: Commons.Style.space(4)
 
                   Row {
                     width: parent.width
-                    spacing: Style.space(4)
+                    spacing: Commons.Style.space(4)
                     Text {
                       id: coreName
                       textFormat: Text.PlainText
                       text: "C" + index
-                      width: Style.space(22)
+                      width: Commons.Style.space(22)
                       color: Qt.darker(root.foreground, 1.4)
                       font.family: root.fontFamily
-                      font.pixelSize: Style.font.caption
+                      font.pixelSize: Commons.Style.font.caption
                     }
                     Text {
                       textFormat: Text.PlainText
                       text: modelData + "%"
                       color: root.foreground
                       font.family: root.fontFamily
-                      font.pixelSize: Style.font.caption
+                      font.pixelSize: Commons.Style.font.caption
                       horizontalAlignment: Text.AlignRight
                       width: Math.max(1, parent.width - coreName.width - parent.spacing)
                     }
@@ -402,17 +402,17 @@ Panel {
 
                   Item {
                     width: parent.width
-                    height: Style.space(3)
+                    height: Commons.Style.space(3)
                     Rectangle {
                       anchors.fill: parent
                       radius: height / 2
-                      color: Color.muted
+                      color: Commons.Color.muted
                     }
                     Rectangle {
                       width: root.progressWidth(parent.width, modelData)
                       height: parent.height
                       radius: height / 2
-                      color: Color.accent
+                      color: Commons.Color.accent
                     }
                   }
                 }
@@ -426,7 +426,7 @@ Panel {
             text: root.tr("unavailable")
             color: Qt.darker(root.foreground, 1.4)
             font.family: root.fontFamily
-            font.pixelSize: Style.font.body
+            font.pixelSize: Commons.Style.font.body
           }
 
           PanelSeparator {
@@ -445,7 +445,7 @@ Panel {
             id: storageList
             visible: root.viewMode === "metrics"
             width: parent.width
-            spacing: Style.space(12)
+            spacing: Commons.Style.space(12)
 
             Repeater {
               model: root.volumes
@@ -453,11 +453,11 @@ Panel {
               delegate: Column {
                 required property var modelData
                 width: storageList.width
-                spacing: Style.space(4)
+                spacing: Commons.Style.space(4)
 
                 Row {
                   width: parent.width
-                  spacing: Style.space(8)
+                  spacing: Commons.Style.space(8)
 
                   Text {
                     id: mountName
@@ -466,7 +466,7 @@ Panel {
                     width: parent.width * 0.48
                     color: root.foreground
                     font.family: root.fontFamily
-                    font.pixelSize: Style.font.body
+                    font.pixelSize: Commons.Style.font.body
                     elide: Text.ElideMiddle
                   }
                   Text {
@@ -475,7 +475,7 @@ Panel {
                     width: Math.max(1, parent.width - mountName.width - parent.spacing)
                     color: modelData.available ? root.foreground : Qt.darker(root.foreground, 1.4)
                     font.family: root.fontFamily
-                    font.pixelSize: Style.font.body
+                    font.pixelSize: Commons.Style.font.body
                     horizontalAlignment: Text.AlignRight
                     elide: Text.ElideLeft
                   }
@@ -484,17 +484,17 @@ Panel {
                 Item {
                   visible: modelData.available
                   width: parent.width
-                  height: Style.space(4)
+                  height: Commons.Style.space(4)
                   Rectangle {
                     anchors.fill: parent
                     radius: height / 2
-                    color: Color.muted
+                    color: Commons.Color.muted
                   }
                   Rectangle {
                     width: root.progressWidth(parent.width, modelData.percent)
                     height: parent.height
                     radius: height / 2
-                    color: Color.accent
+                    color: Commons.Color.accent
                   }
                 }
               }
@@ -508,7 +508,7 @@ Panel {
             text: root.tr("unavailable")
             color: Qt.darker(root.foreground, 1.4)
             font.family: root.fontFamily
-            font.pixelSize: Style.font.body
+            font.pixelSize: Commons.Style.font.body
           }
 
           PanelSeparator {
@@ -526,7 +526,7 @@ Panel {
           Row {
             visible: root.viewMode === "metrics"
             width: parent.width
-            spacing: Style.space(18)
+            spacing: Commons.Style.space(18)
 
             SummaryBlock {
               width: (parent.width - parent.spacing) / 2
@@ -550,7 +550,7 @@ Panel {
             id: additionalTemperatureList
             visible: root.viewMode === "metrics"
             width: parent.width
-            spacing: Style.space(4)
+            spacing: Commons.Style.space(4)
 
             Repeater {
               model: root.additionalTemperatureSensors
@@ -558,7 +558,7 @@ Panel {
               delegate: Row {
                 required property var modelData
                 width: additionalTemperatureList.width
-                spacing: Style.space(8)
+                spacing: Commons.Style.space(8)
 
                 Text {
                   id: sensorLabel
@@ -568,7 +568,7 @@ Panel {
                   color: root.foreground
                   opacity: 0.6
                   font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
+                  font.pixelSize: Commons.Style.font.body
                   elide: Text.ElideRight
                 }
                 Text {
@@ -577,7 +577,7 @@ Panel {
                   text: (modelData.milliC / 1000).toFixed(1) + "°C"
                   color: root.foreground
                   font.family: root.fontFamily
-                  font.pixelSize: Style.font.body
+                  font.pixelSize: Commons.Style.font.body
                   horizontalAlignment: Text.AlignRight
                   elide: Text.ElideLeft
                 }
@@ -591,7 +591,7 @@ Panel {
               color: root.foreground
               opacity: 0.6
               font.family: root.fontFamily
-              font.pixelSize: Style.font.caption
+              font.pixelSize: Commons.Style.font.caption
               wrapMode: Text.WordWrap
             }
           }
@@ -601,16 +601,16 @@ Panel {
           id: aboutColumn
           y: metricsHeader.height + contentColumn.spacing + headerSeparator.height + contentColumn.spacing
           width: contentScroll.width
-          spacing: Style.space(14)
+          spacing: Commons.Style.space(14)
           visible: root.viewMode === "about"
 
           Column {
             width: parent.width
-            spacing: Style.space(8)
+            spacing: Commons.Style.space(8)
 
             Row {
               width: parent.width
-              spacing: Style.space(8)
+              spacing: Commons.Style.space(8)
 
               PanelSectionHeader {
                 id: aboutLinksHeader
@@ -631,7 +631,7 @@ Panel {
 
             Column {
               width: parent.width
-              spacing: Style.space(4)
+              spacing: Commons.Style.space(4)
 
               Button {
                 id: changelogButton
@@ -642,9 +642,9 @@ Panel {
                 leftAlign: true
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.body
-                verticalPadding: Style.space(6)
-                horizontalPadding: Style.space(10)
+                fontSize: Commons.Style.font.body
+                verticalPadding: Commons.Style.space(6)
+                horizontalPadding: Commons.Style.space(10)
                 focusable: true
                 onClicked: Qt.openUrlExternally(root.changelogUrl)
               }
@@ -657,9 +657,9 @@ Panel {
                 leftAlign: true
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.body
-                verticalPadding: Style.space(6)
-                horizontalPadding: Style.space(10)
+                fontSize: Commons.Style.font.body
+                verticalPadding: Commons.Style.space(6)
+                horizontalPadding: Commons.Style.space(10)
                 focusable: true
                 onClicked: Qt.openUrlExternally(root.marketplaceUrl)
               }
@@ -672,9 +672,9 @@ Panel {
                 leftAlign: true
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.body
-                verticalPadding: Style.space(6)
-                horizontalPadding: Style.space(10)
+                fontSize: Commons.Style.font.body
+                verticalPadding: Commons.Style.space(6)
+                horizontalPadding: Commons.Style.space(10)
                 focusable: true
                 onClicked: Qt.openUrlExternally(root.issueUrl)
               }
@@ -687,9 +687,9 @@ Panel {
                 leftAlign: true
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.body
-                verticalPadding: Style.space(6)
-                horizontalPadding: Style.space(10)
+                fontSize: Commons.Style.font.body
+                verticalPadding: Commons.Style.space(6)
+                horizontalPadding: Commons.Style.space(10)
                 focusable: true
                 onClicked: Qt.openUrlExternally(root.projectUrl)
               }
@@ -700,7 +700,7 @@ Panel {
 
           Column {
             width: parent.width
-            spacing: Style.space(8)
+            spacing: Commons.Style.space(8)
 
             PanelSectionHeader {
               text: root.tr("uiLanguage").toUpperCase()
@@ -710,7 +710,7 @@ Panel {
 
             Row {
               width: parent.width
-              spacing: Style.space(4)
+              spacing: Commons.Style.space(4)
 
               Button {
                 id: languageSystemButton
@@ -718,9 +718,9 @@ Panel {
                 selected: root.uiLanguage === "system"
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.caption
-                verticalPadding: Style.space(2)
-                horizontalPadding: Style.space(8)
+                fontSize: Commons.Style.font.caption
+                verticalPadding: Commons.Style.space(2)
+                horizontalPadding: Commons.Style.space(8)
                 focusable: true
                 onClicked: root.setUiLanguage("system")
               }
@@ -730,9 +730,9 @@ Panel {
                 selected: root.uiLanguage === "en"
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.caption
-                verticalPadding: Style.space(2)
-                horizontalPadding: Style.space(8)
+                fontSize: Commons.Style.font.caption
+                verticalPadding: Commons.Style.space(2)
+                horizontalPadding: Commons.Style.space(8)
                 focusable: true
                 onClicked: root.setUiLanguage("en")
               }
@@ -742,9 +742,9 @@ Panel {
                 selected: root.uiLanguage === "es"
                 foreground: root.foreground
                 fontFamily: root.fontFamily
-                fontSize: Style.font.caption
-                verticalPadding: Style.space(2)
-                horizontalPadding: Style.space(8)
+                fontSize: Commons.Style.font.caption
+                verticalPadding: Commons.Style.space(2)
+                horizontalPadding: Commons.Style.space(8)
                 focusable: true
                 onClicked: root.setUiLanguage("es")
               }

@@ -1,7 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
-import qs.Commons
+import qs.Commons as Commons
 import qs.Ui
 import "i18n.js" as I18n
 
@@ -63,16 +63,16 @@ BarWidget {
   property int cpuWarn: Number(setting("cpuWarn", 60))
   property int cpuCrit: Number(setting("cpuCrit", 85))
 
-  readonly property color barTextColor: root.bar ? root.bar.barForeground : Color.foreground
+  readonly property color barTextColor: root.bar ? root.bar.barForeground : Commons.Color.foreground
 
   function cpuColorOn(baseColor) {
-    if (root.cpu >= root.cpuCrit) return Color.urgent
+    if (root.cpu >= root.cpuCrit) return Commons.Color.urgent
     if (root.cpu >= root.cpuWarn) {
       var t = (root.cpu - root.cpuWarn) / Math.max(1, root.cpuCrit - root.cpuWarn)
       return Qt.rgba(
-        baseColor.r + (Color.urgent.r - baseColor.r) * t,
-        baseColor.g + (Color.urgent.g - baseColor.g) * t,
-        baseColor.b + (Color.urgent.b - baseColor.b) * t,
+        baseColor.r + (Commons.Color.urgent.r - baseColor.r) * t,
+        baseColor.g + (Commons.Color.urgent.g - baseColor.g) * t,
+        baseColor.b + (Commons.Color.urgent.b - baseColor.b) * t,
         1)
     }
     return baseColor
@@ -85,17 +85,17 @@ BarWidget {
     ? panelLoader.item.popoutSwitchClosing === true
     : false
   readonly property real openPanelIndicatorWidth: metricButton.width
-  readonly property real openPanelIndicatorHeight: Math.max(Style.space(10), Math.round(Style.bar.iconSlot * 0.55))
+  readonly property real openPanelIndicatorHeight: Math.max(Commons.Style.space(10), Math.round(Commons.Style.bar.iconSlot * 0.55))
 
-  property real horizontalMargin: Style.spaceReal(8.5)
+  property real horizontalMargin: Commons.Style.spaceReal(8.5)
 
   Text {
     id: maximumCpuLabel
     visible: false
     textFormat: Text.PlainText
     text: "100%"
-    font.family: root.bar ? root.bar.fontFamily : Style.font.family
-    font.pixelSize: Style.font.body
+    font.family: root.bar ? root.bar.fontFamily : Commons.Style.font.family
+    font.pixelSize: Commons.Style.font.body
     renderType: Text.NativeRendering
   }
 
@@ -192,8 +192,8 @@ BarWidget {
     property real valueSlotWidth: 0
     property string tooltipText: ""
     readonly property bool tooltipHovered: visible && mouse.containsMouse
-    property color iconColor: metric.bar ? metric.bar.barForeground : Color.foreground
-    property color valueColor: metric.bar ? metric.bar.barForeground : Color.foreground
+    property color iconColor: metric.bar ? metric.bar.barForeground : Commons.Color.foreground
+    property color valueColor: metric.bar ? metric.bar.barForeground : Commons.Color.foreground
 
     function syncClickRegistration() {
       if (registeredBar && registeredBar.unregisterClickTarget) registeredBar.unregisterClickTarget(metric)
@@ -230,14 +230,14 @@ BarWidget {
     Row {
       id: row
       anchors.centerIn: parent
-      spacing: Style.spacing.lg
+      spacing: Commons.Style.spacing.lg
 
       Text {
         id: iconLabel
         textFormat: Text.PlainText
         text: metric.iconText
-        font.family: metric.bar ? metric.bar.fontFamily : Style.font.family
-        font.pixelSize: Style.bar.iconFont
+        font.family: metric.bar ? metric.bar.fontFamily : Commons.Style.font.family
+        font.pixelSize: Commons.Style.bar.iconFont
         color: metric.iconColor
         renderType: Text.NativeRendering
       }
@@ -245,8 +245,8 @@ BarWidget {
         id: valueLabel
         textFormat: Text.PlainText
         text: metric.valueText
-        font.family: metric.bar ? metric.bar.fontFamily : Style.font.family
-        font.pixelSize: Style.font.body
+        font.family: metric.bar ? metric.bar.fontFamily : Commons.Style.font.family
+        font.pixelSize: Commons.Style.font.body
         color: metric.valueColor
         renderType: Text.NativeRendering
       }

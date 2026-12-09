@@ -2,6 +2,11 @@
 
 Notable changes for each release are listed here.
 
+## [1.5.1] - 2026-12-09
+
+- Qualify Omarchy theme colors in QML for Qt 6.12 compatibility.
+- Refresh the dashboard preview.
+
 ## [1.1.5] - 2026-12-09
 
 - Skip duplicate storage probes while an earlier `df` is still running for the same mount, and retry once it exits.
